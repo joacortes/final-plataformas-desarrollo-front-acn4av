@@ -1,6 +1,5 @@
 import Card from "react-bootstrap/Card";
-import Button from "react-bootstrap/Button"
-import Asegurados from "../pages/Asegurados";
+import Button from "react-bootstrap/Button";
 
 export default function AseguradoItem({
     id,
@@ -8,19 +7,42 @@ export default function AseguradoItem({
     dni,
     email,
     telefono,
+    domicilio,
     eliminarAsegurado
 }) {
 
     return (
         <Card className="mb-3">
+
             <Card.Body>
+
                 <Card.Title>{nombre}</Card.Title>
-                <Card.Text>DNI: {dni}</Card.Text>
-                <Card.Text>Email: {email}</Card.Text>
-                <Card.Text>Teléfono: {telefono}</Card.Text>
-                <Button variant="danger" onClick={() => eliminarAsegurado(id)}> Eliminar</Button>
+
+                <Card.Text>
+                    DNI: {dni}
+                </Card.Text>
+
+                <Card.Text>
+                    Email: {email || "Sin informar"}
+                </Card.Text>
+
+                <Card.Text>
+                    Teléfono: {telefono || "Sin informar"}
+                </Card.Text>
+
+                <Card.Text>
+                    Domicilio: {domicilio || "Sin informar"}
+                </Card.Text>
+
+                <Button
+                    variant="outline-danger"
+                    onClick={() => eliminarAsegurado(id)}
+                >
+                    Desactivar
+                </Button>
+
             </Card.Body>
+
         </Card>
     );
-
 }
