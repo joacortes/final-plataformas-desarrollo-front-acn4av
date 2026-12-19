@@ -17,6 +17,7 @@ export const polizasIniciales = [
         vigenciaHasta: "2027-11-01",
         prima: 500000,
         comision: 10,
+        importeComision: 50000,
         estado: "Activa"
     },
     {
@@ -37,6 +38,7 @@ export const polizasIniciales = [
         vigenciaHasta: "2027-10-15",
         prima: 120000,
         comision: 8,
+        importeComision: 9600,
         estado: "Activa"
     }
 ];
