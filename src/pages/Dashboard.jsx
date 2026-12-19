@@ -1,72 +1,50 @@
+import { useState, useEffect } from "react";
+
 import Card from "react-bootstrap/Card";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 
 import { useAuth } from "../contexts/AuthContext";
-import { aseguradosIniciales } from "../data/asegurados";
-import { polizasIniciales } from "../data/polizas";
-
+import { obtenerResumen } from "../services/dashboardService";
 
 export default function Dashboard() {
 
     const { usuario } = useAuth();
 
-    const polizasGuardadas = localStorage.getItem("polizas");
+    const [resumen, setResumen] = useState(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState("");
 
-    const polizas = polizasGuardadas
-        ? JSON.parse(polizasGuardadas)
-        : polizasIniciales;
+    useEffect(() => {
 
-    const polizasDelUsuario = usuario.rol === "productor"
-        ? polizas.filter(
-            (poliza) =>
-                poliza.productorId === usuario.id
-        )
-        : polizas;
+        async function cargarResumen() {
 
-    const aseguradosGuardados = localStorage.getItem("asegurados");
+            try {
 
-    const asegurados = aseguradosGuardados
-        ? JSON.parse(aseguradosGuardados)
-        : aseguradosIniciales;
+                const datos = await obtenerResumen();
+                setResumen(datos);
 
-    
+            } catch (error) {
 
+                setError(error.message);
 
-    const polizasActivas = polizasDelUsuario.filter(
-        (poliza) =>
-            poliza.estado === "Activa"
-    );
+            } finally {
 
+                setCargando(false);
 
-    const polizasAnuladas = polizasDelUsuario.filter(
-        (poliza) =>
-            poliza.estado === "Anulada"
-    );
+            }
+        }
 
+        cargarResumen();
 
-    const primaTotal = polizasActivas.reduce(
-        (total, poliza) =>
-            total + Number(poliza.prima),
-        0
-    );
-
-
-    const comisionesTotales = polizasActivas.reduce(
-        (total, poliza) =>
-            total +
-            Number(poliza.importeComision || 0),
-        0
-    );
-
+    }, []);
 
     const formatearDinero = (valor) => {
-        return Number(valor).toLocaleString(
-            "es-AR"
-        );
+        return Number(valor).toLocaleString("es-AR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
     };
-
-    
 
     return (
         <>
@@ -79,100 +57,107 @@ export default function Dashboard() {
                 Bienvenido, {usuario.nombre}
             </p>
 
+            {error && (
+                <div className="alert alert-danger">
+                    {error}
+                </div>
+            )}
 
-            <Row>
+            {cargando && (
+                <p>Cargando indicadores...</p>
+            )}
 
-                <Col md={6} lg={4}>
-                    <Card className="mb-3 shadow-sm">
-                        <Card.Body>
+            {!cargando && resumen && (
 
-                            <Card.Title>
-                                Asegurados
-                            </Card.Title>
+                <Row>
 
-                            <h2>
-                                {asegurados.length}
-                            </h2>
+                    <Col md={6} lg={4}>
+                        <Card className="mb-3 shadow-sm">
+                            <Card.Body>
 
-                        </Card.Body>
-                    </Card>
-                </Col>
+                                <Card.Title>
+                                    Asegurados
+                                </Card.Title>
 
+                                <h2>
+                                    {resumen.totalAsegurados}
+                                </h2>
 
-                <Col md={6} lg={4}>
-                    <Card className="mb-3 shadow-sm">
-                        <Card.Body>
+                            </Card.Body>
+                        </Card>
+                    </Col>
 
-                            <Card.Title>
-                                Pólizas activas
-                            </Card.Title>
+                    <Col md={6} lg={4}>
+                        <Card className="mb-3 shadow-sm">
+                            <Card.Body>
 
-                            <h2>
-                                {polizasActivas.length}
-                            </h2>
+                                <Card.Title>
+                                    Pólizas activas
+                                </Card.Title>
 
-                        </Card.Body>
-                    </Card>
-                </Col>
+                                <h2>
+                                    {resumen.polizasActivas}
+                                </h2>
 
+                            </Card.Body>
+                        </Card>
+                    </Col>
 
-                <Col md={6} lg={4}>
-                    <Card className="mb-3 shadow-sm">
-                        <Card.Body>
+                    <Col md={6} lg={4}>
+                        <Card className="mb-3 shadow-sm">
+                            <Card.Body>
 
-                            <Card.Title>
-                                Pólizas anuladas
-                            </Card.Title>
+                                <Card.Title>
+                                    Pólizas anuladas
+                                </Card.Title>
 
-                            <h2>
-                                {polizasAnuladas.length}
-                            </h2>
+                                <h2>
+                                    {resumen.polizasAnuladas}
+                                </h2>
 
-                        </Card.Body>
-                    </Card>
-                </Col>
+                            </Card.Body>
+                        </Card>
+                    </Col>
 
+                    <Col md={6} lg={6}>
+                        <Card className="mb-3 shadow-sm">
+                            <Card.Body>
 
-                <Col md={6} lg={6}>
-                    <Card className="mb-3 shadow-sm">
-                        <Card.Body>
+                                <Card.Title>
+                                    Prima total
+                                </Card.Title>
 
-                            <Card.Title>
-                                Prima total
-                            </Card.Title>
+                                <h2>
+                                    ${formatearDinero(
+                                        resumen.primaTotal
+                                    )}
+                                </h2>
 
-                            <h2>
-                                $
-                                {formatearDinero(
-                                    primaTotal
-                                )}
-                            </h2>
+                            </Card.Body>
+                        </Card>
+                    </Col>
 
-                        </Card.Body>
-                    </Card>
-                </Col>
+                    <Col md={6} lg={6}>
+                        <Card className="mb-3 shadow-sm">
+                            <Card.Body>
 
+                                <Card.Title>
+                                    Comisiones totales
+                                </Card.Title>
 
-                <Col md={6} lg={6}>
-                    <Card className="mb-3 shadow-sm">
-                        <Card.Body>
+                                <h2>
+                                    ${formatearDinero(
+                                        resumen.comisionesTotales
+                                    )}
+                                </h2>
 
-                            <Card.Title>
-                                Comisiones totales
-                            </Card.Title>
+                            </Card.Body>
+                        </Card>
+                    </Col>
 
-                            <h2>
-                                $
-                                {formatearDinero(
-                                    comisionesTotales
-                                )}
-                            </h2>
+                </Row>
 
-                        </Card.Body>
-                    </Card>
-                </Col>
-
-            </Row>
+            )}
 
         </>
     );
