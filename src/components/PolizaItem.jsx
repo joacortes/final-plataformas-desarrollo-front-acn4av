@@ -6,6 +6,7 @@ export default function PolizaItem({
     id,
     numero,
     asegurado,
+    productorNombre,
     ramo,
     patente,
     marca,
@@ -24,7 +25,10 @@ export default function PolizaItem({
 }) {
 
     const formatearDinero = (valor) => {
-        return Number(valor).toLocaleString("es-AR");
+    return Number(valor).toLocaleString("es-AR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+        });
     };
 
     return (
@@ -60,6 +64,10 @@ export default function PolizaItem({
 
 
                 <h6>Datos de la póliza</h6>
+                
+                <p className="mb-1">
+                    <strong>Productor:</strong> {productorNombre}
+                </p>
 
                 <p className="mb-1">
                     <strong>Ramo:</strong> {ramo}
