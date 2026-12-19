@@ -1,77 +1,120 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 
 import UsuarioItem from "../components/UsuarioItem";
 import { useAuth } from "../contexts/AuthContext";
 
+import {
+    listarUsuarios,
+    crearUsuario,
+    eliminarUsuario as eliminarUsuarioAPI
+} from "../services/usuarioService";
+
 export default function Usuarios() {
 
-    const {
-        usuarios,
-        setUsuarios,
-        usuario
-    } = useAuth();
+    const { usuario } = useAuth();
 
+    const [usuarios, setUsuarios] = useState([]);
     const [nombre, setNombre] = useState("");
     const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
     const [rol, setRol] = useState("productor");
-    const [mensaje, setMensaje] = useState("");
 
-    const agregarUsuario = (e) => {
+    const [mensaje, setMensaje] = useState("");
+    const [error, setError] = useState("");
+    const [passwordTemporal, setPasswordTemporal] = useState("");
+
+    const [cargando, setCargando] = useState(true);
+    const [enviando, setEnviando] = useState(false);
+
+    useEffect(() => {
+
+        async function cargarUsuarios() {
+
+            try {
+                const datos = await listarUsuarios();
+                setUsuarios(datos);
+
+            } catch (error) {
+                setError(error.message);
+
+            } finally {
+                setCargando(false);
+            }
+        }
+
+        cargarUsuarios();
+
+    }, []);
+
+    const agregarUsuario = async (e) => {
 
         e.preventDefault();
 
-        const existeEmail = usuarios.find(
-            (usuario) =>
-                usuario.email === email
-        );
-
-        if (existeEmail) {
-            setMensaje("Ya existe un usuario con ese email");
-            return;
-        }
-
         setMensaje("");
+        setError("");
+        setPasswordTemporal("");
+        setEnviando(true);
 
-        const nuevoUsuario = {
-            id: Date.now(),
-            nombre,
-            email,
-            password,
-            rol
-        };
+        try {
 
-        setUsuarios([
-            ...usuarios,
-            nuevoUsuario
-        ]);
+            const nuevoUsuario = {
+                nombre,
+                email,
+                rol
+            };
 
-        setNombre("");
-        setEmail("");
-        setPassword("");
-        setRol("productor");
+            const respuesta = await crearUsuario(nuevoUsuario);
+
+            setUsuarios(usuariosActuales => [
+                ...usuariosActuales,
+                respuesta.usuario
+            ]);
+
+            setMensaje(respuesta.mensaje);
+            setPasswordTemporal(respuesta.passwordTemporal);
+
+            setNombre("");
+            setEmail("");
+            setRol("productor");
+
+        } catch (error) {
+            setError(error.message);
+
+        } finally {
+            setEnviando(false);
+        }
     };
 
-    const eliminarUsuario = (id) => {
+    const eliminarUsuario = async (id) => {
+
+        setMensaje("");
+        setError("");
 
         if (usuario.id === id) {
-            setMensaje("No podés eliminar tu propio usuario");
+            setError("No podés eliminar tu propio usuario");
             return;
         }
 
-        setMensaje("");
+        if (!window.confirm("¿Desea desactivar este usuario?")) {
+            return;
+        }
 
-        const usuariosActualizados =
-            usuarios.filter(
-                (usuario) =>
-                    usuario.id !== id
+        try {
+
+            const respuesta = await eliminarUsuarioAPI(id);
+
+            setUsuarios(usuariosActuales =>
+                usuariosActuales.filter(
+                    usuarioItem => usuarioItem.id !== id
+                )
             );
 
-        setUsuarios(
-            usuariosActualizados
-        );
+            setMensaje(respuesta.mensaje);
+
+        } catch (error) {
+            setError(error.message);
+        }
     };
 
     return (
@@ -80,9 +123,44 @@ export default function Usuarios() {
                 Usuarios
             </h1>
 
-            {mensaje && (
+            {error && (
                 <div className="alert alert-danger">
+                    {error}
+                </div>
+            )}
+
+            {mensaje && (
+                <div className="alert alert-success">
                     {mensaje}
+                </div>
+            )}
+
+            {passwordTemporal && (
+                <div className="alert alert-warning">
+
+                    <h5>Contraseña temporal generada</h5>
+
+                    <p>
+                        Entregue esta contraseña al nuevo usuario.
+                        Deberá modificarla en su primer inicio de sesión.
+                    </p>
+
+                    <p className="font-monospace fw-bold text-break">
+                        {passwordTemporal}
+                    </p>
+
+                    <p className="mb-3">
+                        Esta contraseña no podrá consultarse nuevamente.
+                    </p>
+
+                    <button
+                        type="button"
+                        className="btn btn-outline-dark btn-sm"
+                        onClick={() => setPasswordTemporal("")}
+                    >
+                        Ocultar contraseña
+                    </button>
+
                 </div>
             )}
 
@@ -91,9 +169,7 @@ export default function Usuarios() {
                 className="mb-5"
             >
 
-                <h2>
-                    Nuevo usuario
-                </h2>
+                <h2>Nuevo usuario</h2>
 
                 <div className="mb-3">
 
@@ -134,24 +210,6 @@ export default function Usuarios() {
                 <div className="mb-3">
 
                     <label className="form-label">
-                        Contraseña
-                    </label>
-
-                    <input
-                        type="password"
-                        className="form-control"
-                        value={password}
-                        onChange={(e) =>
-                            setPassword(e.target.value)
-                        }
-                        required
-                    />
-
-                </div>
-
-                <div className="mb-3">
-
-                    <label className="form-label">
                         Rol
                     </label>
 
@@ -175,23 +233,41 @@ export default function Usuarios() {
 
                 </div>
 
+                <div className="alert alert-info">
+                    El sistema generará automáticamente una
+                    contraseña temporal para el nuevo usuario.
+                </div>
+
                 <button
                     type="submit"
                     className="btn btn-primary"
+                    disabled={enviando || cargando}
                 >
-                    Agregar usuario
+                    {enviando
+                        ? "Creando usuario..."
+                        : "Agregar usuario"}
                 </button>
 
             </form>
 
-            <Row>
-                {
-                    usuarios.length === 0 ? (
+            {cargando ? (
+
+                <p>Cargando usuarios...</p>
+
+            ) : (
+
+                <Row>
+
+                    {usuarios.length === 0 ? (
+
                         <div className="alert alert-info">
                             No hay usuarios registrados.
                         </div>
+
                     ) : (
+
                         usuarios.map((usuarioItem) => (
+
                             <Col
                                 md={6}
                                 lg={4}
@@ -205,11 +281,14 @@ export default function Usuarios() {
                                     eliminarUsuario={eliminarUsuario}
                                 />
                             </Col>
-                        ))
-                    )
-                }
 
-            </Row>
+                        ))
+
+                    )}
+
+                </Row>
+
+            )}
 
         </>
     );
