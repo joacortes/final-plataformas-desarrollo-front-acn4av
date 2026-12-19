@@ -9,10 +9,11 @@ import Polizas from "./pages/Polizas";
 import Usuarios from "./pages/Usuarios";
 import Menu from "./components/Menu";
 
-import AuthProvider from "./contexts/AuthContext";
-import { ProtectedRoute } from "./contexts/ProtectedRoute";
-import { RoleRoute } from "./contexts/RoleRoute";
-
+import { AuthProvider } from "./contexts/AuthContext";
+import ProtectedRoute from "./contexts/ProtectedRoute";
+import RoleRoute from "./contexts/RoleRoute";
+import CambiarPassword from "./pages/CambiarPassword";
+import PasswordRoute from "./contexts/PasswordRoute";
 
 function App() {
 
@@ -24,6 +25,7 @@ function App() {
                 <Routes>
                     <Route path="/" element={<Inicio />}/>
                     <Route path="/login" element={<Login />}/>
+                    <Route path="/cambiar-password" element={<PasswordRoute><CambiarPassword /></PasswordRoute>}/>
                     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>}/>
                     <Route path="/asegurados" element={<ProtectedRoute><Asegurados /></ProtectedRoute>}/>
                     <Route path="/polizas" element={<ProtectedRoute><Polizas /></ProtectedRoute>}/>

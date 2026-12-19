@@ -1,13 +1,21 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "../contexts/AuthContext";
 
-export function ProtectedRoute({ children }) {
+export default function ProtectedRoute({ children }) {
 
-    const { isLogueado } = useAuth();
+    const { isLogueado, usuario, cargando } = useAuth();
 
-    if (isLogueado) {
-        return children;
+    if (cargando) {
+        return <p>Cargando sesión...</p>;
     }
 
-    return <Navigate to="/login" />;
+    if (!isLogueado) {
+        return <Navigate to="/login" replace />;
+    }
+
+    if (usuario.debeCambiarPassword) {
+        return <Navigate to="/cambiar-password" replace />;
+    }
+
+    return children;
 }

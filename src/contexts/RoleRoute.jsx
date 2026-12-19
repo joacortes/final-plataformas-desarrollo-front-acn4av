@@ -1,16 +1,24 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "../contexts/AuthContext";
 
-export function RoleRoute({ children, rolPermitido }) {
+export default function RoleRoute({ children, rolPermitido }) {
 
-    const { usuario } = useAuth();
+    const { usuario, isLogueado, cargando } = useAuth();
 
-    if (!usuario) {
-        return <Navigate to="/login" />;
+    if (cargando) {
+        return <p>Cargando sesión...</p>;
+    }
+
+    if (!isLogueado) {
+        return <Navigate to="/login" replace />;
+    }
+
+    if (usuario.debeCambiarPassword) {
+        return <Navigate to="/cambiar-password" replace />;
     }
 
     if (usuario.rol !== rolPermitido) {
-        return <Navigate to="/dashboard" />;
+        return <Navigate to="/dashboard" replace />;
     }
 
     return children;

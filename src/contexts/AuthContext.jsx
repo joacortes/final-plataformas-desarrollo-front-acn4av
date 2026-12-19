@@ -1,70 +1,108 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { usuarios as usuariosIniciales } from "../data/usuarios";
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useState
+} from "react";
 
+import {
+    iniciarSesion,
+    obtenerPerfil,
+    cambiarPassword as cambiarPasswordAPI
+} from "../services/authService";
 
 const AuthContext = createContext();
 
-export default function AuthProvider({ children }) {
+export function AuthProvider({ children }) {
 
-    const [usuario, setUsuario] = useState(() => {
-        const usuarioGuardado = localStorage.getItem("usuario");
-
-        if (usuarioGuardado) {
-            return JSON.parse(usuarioGuardado);
-        }
-
-        return null;
-    });
-
-    const [usuarios, setUsuarios] = useState(() => {
-        const usuariosGuardados =
-            localStorage.getItem("usuarios");
-
-        if (usuariosGuardados) {
-            return JSON.parse(usuariosGuardados);
-        }
-
-        return usuariosIniciales;
-    });
+    const [usuario, setUsuario] = useState(null);
+    const [cargando, setCargando] = useState(true);
 
     const isLogueado = usuario !== null;
 
     useEffect(() => {
-        localStorage.setItem(
-            "usuarios",
-            JSON.stringify(usuarios)
-        );
-    }, [usuarios]);
 
-    const login = (email, password) => {
-        const usuarioEncontrado = usuarios.find((usuario) => usuario.email === email && usuario.password === password)
-        if(!usuarioEncontrado){
-            return false;
+        const cerrarSesion = () => {
+            sessionStorage.removeItem("token");
+            setUsuario(null);
+        };
+
+        window.addEventListener(
+            "sesion-expirada",
+            cerrarSesion
+        );
+
+        async function recuperarSesion() {
+            try {
+                const token = sessionStorage.getItem("token");
+
+                if (token) {
+                    const perfil = await obtenerPerfil();
+                    setUsuario(perfil);
+                }
+
+            } catch (error) {
+                cerrarSesion();
+
+            } finally {
+                setCargando(false);
+            }
         }
 
-        setUsuario(usuarioEncontrado);
+        recuperarSesion();
 
-        localStorage.setItem(
-            "usuario",
-            JSON.stringify(usuarioEncontrado)
+        return () => {
+            window.removeEventListener(
+                "sesion-expirada",
+                cerrarSesion
+            );
+        };
+
+    }, []);
+
+    async function login(email, password) {
+
+        const respuesta = await iniciarSesion(email, password);
+
+        sessionStorage.setItem("token", respuesta.token);
+
+        setUsuario(respuesta.usuario);
+
+        return respuesta.usuario;
+    }
+
+    function logout() {
+        sessionStorage.removeItem("token");
+        setUsuario(null);
+    }
+
+    async function cambiarPassword(passwordActual, passwordNueva) {
+
+        await cambiarPasswordAPI(
+            passwordActual,
+            passwordNueva
         );
 
-        return true;
-    };
-
-    const logout = () => {
-        setUsuario(null);
-        localStorage.removeItem("usuario");
-    };
+        setUsuario(usuarioActual => ({
+            ...usuarioActual,
+            debeCambiarPassword: false
+        }));
+    }
 
     return (
-        <AuthContext.Provider value={{ isLogueado, usuario, usuarios, setUsuarios, login, logout}}>
+        <AuthContext.Provider value={{
+            usuario,
+            isLogueado,
+            cargando,
+            login,
+            logout,
+            cambiarPassword
+        }}>
             {children}
         </AuthContext.Provider>
     );
-
 }
 
-export const useAuth = () => {
+export function useAuth() {
     return useContext(AuthContext);
-};
+}
