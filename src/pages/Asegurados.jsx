@@ -130,7 +130,7 @@ export default function Asegurados() {
                 </div>
             )}
 
-            <form onSubmit={agregarAsegurado} className="mb-4">
+            <form onSubmit={agregarAsegurado} className="mb-4 management-form">
 
                 <h2>Nuevo asegurado</h2>
 

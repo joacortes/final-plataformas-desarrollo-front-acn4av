@@ -173,7 +173,7 @@ export default function Polizas() {
                 </div>
             )}
 
-            <form className="mb-5" onSubmit={emitirPoliza}>
+            <form className="mb-5 management-form" onSubmit={emitirPoliza}>
 
                 <h2 className="mb-3">Nueva póliza</h2>
 

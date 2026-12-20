@@ -164,10 +164,7 @@ export default function Usuarios() {
                 </div>
             )}
 
-            <form
-                onSubmit={agregarUsuario}
-                className="mb-5"
-            >
+            <form onSubmit={agregarUsuario} className="mb-4 management-form">
 
                 <h2>Nuevo usuario</h2>
 
