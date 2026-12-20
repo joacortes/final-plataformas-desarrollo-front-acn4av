@@ -2,120 +2,179 @@ import Card from "react-bootstrap/Card";
 import Button from "react-bootstrap/Button";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
+
 import { Link } from "react-router-dom";
+
+import {
+    ShieldCheck,
+    Users,
+    FileText,
+    LayoutDashboard,
+    ArrowRight,
+    LockKeyhole
+} from "lucide-react";
+
+import { useAuth } from "../contexts/AuthContext";
+
+function Funcionalidad({ icono: Icono, titulo, descripcion }) {
+
+    return (
+
+        <Card className="home-feature h-100">
+
+            <Card.Body>
+
+                <div className="home-feature-icon">
+                    <Icono size={28} />
+                </div>
+
+                <h3>{titulo}</h3>
+
+                <p>{descripcion}</p>
+
+            </Card.Body>
+
+        </Card>
+
+    );
+}
 
 export default function Inicio() {
 
+    const { isLogueado, usuario } = useAuth();
+
+    const destino = !isLogueado
+        ? "/login"
+        : usuario.debeCambiarPassword
+            ? "/cambiar-password"
+            : "/dashboard";
+
     return (
+
         <>
 
-            <div className="text-center mb-5">
+            <section className="home-hero">
 
-                <h1 className="mb-3">
-                    Sistema de Gestión de Seguros
-                </h1>
+                <div className="home-hero-content">
 
-                <p className="lead">
-                    Administrá asegurados, pólizas, usuarios y métricas
-                    desde un mismo lugar.
-                </p>
+                    <span className="home-eyebrow">
+                        GESTIÓN INTEGRAL DE SEGUROS
+                    </span>
 
-            </div>
+                    <h1>
+                        Tu gestión de seguros,
+                        en un solo lugar.
+                    </h1>
 
+                    <p>
+                        Administrá asegurados, emití pólizas y
+                        consultá los principales indicadores
+                        de tu actividad desde una plataforma
+                        centralizada.
+                    </p>
 
-            <Row className="g-4">
+                    <Button
+                        as={Link}
+                        to={destino}
+                        variant="light"
+                        className="home-cta"
+                    >
 
-                <Col md={6} lg={4}>
+                        {isLogueado
+                            ? "Ir al sistema"
+                            : "Ingresar al sistema"}
 
-                    <Card className="h-100 shadow-sm">
+                        <ArrowRight size={20} />
 
-                        <Card.Body>
+                    </Button>
 
-                            <Card.Title>
-                                Asegurados
-                            </Card.Title>
+                </div>
 
-                            <Card.Text>
-                                Consultá los asegurados registrados,
-                                agregá nuevos y gestioná su información.
-                            </Card.Text>
+                <div className="home-hero-visual">
+                    <ShieldCheck size={180} strokeWidth={1.2} />
+                </div>
 
-                            <Button
-                                as={Link}
-                                to="/asegurados"
-                                variant="primary"
-                            >
-                                Ver asegurados
-                            </Button>
+            </section>
 
-                        </Card.Body>
+            <section className="home-features">
 
-                    </Card>
+                <div className="text-center mb-4">
 
-                </Col>
+                    <span className="auth-eyebrow">
+                        FUNCIONALIDADES
+                    </span>
 
+                    <h2 className="mt-2">
+                        Todo lo que necesitás para gestionar seguros
+                    </h2>
 
-                <Col md={6} lg={4}>
+                    <p className="text-secondary">
+                        Una plataforma para administradores y productores.
+                    </p>
 
-                    <Card className="h-100 shadow-sm">
+                </div>
 
-                        <Card.Body>
+                <Row className="g-4">
 
-                            <Card.Title>
-                                Pólizas
-                            </Card.Title>
+                    <Col md={6} lg={4}>
 
-                            <Card.Text>
-                                Emití pólizas, consultá coberturas,
-                                primas, comisiones y estados.
-                            </Card.Text>
+                        <Funcionalidad
+                            icono={Users}
+                            titulo="Gestión de asegurados"
+                            descripcion="Registrá, consultá y administrá la información de tus asegurados de manera centralizada."
+                        />
 
-                            <Button
-                                as={Link}
-                                to="/polizas"
-                                variant="primary"
-                            >
-                                Ver pólizas
-                            </Button>
+                    </Col>
 
-                        </Card.Body>
+                    <Col md={6} lg={4}>
 
-                    </Card>
+                        <Funcionalidad
+                            icono={FileText}
+                            titulo="Administración de pólizas"
+                            descripcion="Emití pólizas de automotor y consultá coberturas, vigencias, primas, comisiones y estados."
+                        />
 
-                </Col>
+                    </Col>
 
+                    <Col md={6} lg={4}>
 
-                <Col md={6} lg={4}>
+                        <Funcionalidad
+                            icono={LayoutDashboard}
+                            titulo="Indicadores de gestión"
+                            descripcion="Visualizá los principales indicadores de asegurados, pólizas, primas y comisiones."
+                        />
 
-                    <Card className="h-100 shadow-sm">
+                    </Col>
 
-                        <Card.Body>
+                </Row>
 
-                            <Card.Title>
-                                Dashboard
-                            </Card.Title>
+            </section>
 
-                            <Card.Text>
-                                Visualizá métricas de asegurados,
-                                pólizas activas, primas y comisiones.
-                            </Card.Text>
+            <section className="home-security">
 
-                            <Button
-                                as={Link}
-                                to="/dashboard"
-                                variant="primary"
-                            >
-                                Ir al dashboard
-                            </Button>
+                <div className="home-security-icon">
+                    <LockKeyhole size={28} />
+                </div>
 
-                        </Card.Body>
+                <div>
 
-                    </Card>
+                    <h3>Seguridad y control de acceso</h3>
 
-                </Col>
+                    <p>
+                        Autenticación de usuarios, permisos según
+                        el perfil y protección de las operaciones
+                        del sistema.
+                    </p>
 
-            </Row>
+                </div>
+
+            </section>
+
+            <footer className="home-footer">
+                SegurosApp | Sistema de Gestión de Seguros
+            </footer>
 
         </>
+
     );
 }
