@@ -1,11 +1,56 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 import Card from "react-bootstrap/Card";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 
+import {
+    Users,
+    FileCheck,
+    FileX,
+    Wallet,
+    TrendingUp,
+    ArrowRight,
+    FilePlus,
+    UserPlus
+} from "lucide-react";
+
 import { useAuth } from "../contexts/AuthContext";
 import { obtenerResumen } from "../services/dashboardService";
+
+function Indicador({ titulo, valor, icono: Icono, color, descripcion }) {
+
+    return (
+        <Card className="dashboard-indicator h-100">
+
+            <Card.Body>
+
+                <div className="indicator-header">
+
+                    <span className="indicator-title">
+                        {titulo}
+                    </span>
+
+                    <div className={`indicator-icon ${color}`}>
+                        <Icono size={24} />
+                    </div>
+
+                </div>
+
+                <div className="indicator-value">
+                    {valor}
+                </div>
+
+                <div className="indicator-description">
+                    {descripcion}
+                </div>
+
+            </Card.Body>
+
+        </Card>
+    );
+}
 
 export default function Dashboard() {
 
@@ -40,22 +85,44 @@ export default function Dashboard() {
     }, []);
 
     const formatearDinero = (valor) => {
+
         return Number(valor).toLocaleString("es-AR", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
+            style: "currency",
+            currency: "ARS",
+            minimumFractionDigits: 2
         });
+
     };
 
     return (
         <>
 
-            <h1 className="mb-2">
-                Dashboard
-            </h1>
+            <div className="dashboard-welcome">
 
-            <p className="mb-4">
-                Bienvenido, {usuario.nombre}
-            </p>
+                <div>
+
+                    <span className="dashboard-eyebrow">
+                        PANEL DE CONTROL
+                    </span>
+
+                    <h1>
+                        Bienvenido, {usuario.nombre}
+                    </h1>
+
+                    <p>
+                        Consultá los principales indicadores
+                        de tu gestión de seguros.
+                    </p>
+
+                </div>
+
+                <span className="dashboard-role">
+                    {usuario.rol === "admin"
+                        ? "Administrador"
+                        : "Productor"}
+                </span>
+
+            </div>
 
             {error && (
                 <div className="alert alert-danger">
@@ -69,93 +136,139 @@ export default function Dashboard() {
 
             {!cargando && resumen && (
 
-                <Row>
+                <>
 
-                    <Col md={6} lg={4}>
-                        <Card className="mb-3 shadow-sm">
-                            <Card.Body>
+                    <h2 className="dashboard-section-title">
+                        Resumen de gestión
+                    </h2>
 
-                                <Card.Title>
-                                    Asegurados
-                                </Card.Title>
+                    <Row className="g-4 mb-4">
 
-                                <h2>
-                                    {resumen.totalAsegurados}
-                                </h2>
+                        <Col md={6} lg={4}>
 
-                            </Card.Body>
-                        </Card>
-                    </Col>
+                            <Indicador
+                                titulo="Asegurados"
+                                valor={resumen.totalAsegurados}
+                                icono={Users}
+                                color="indicator-blue"
+                                descripcion="Asegurados activos registrados"
+                            />
 
-                    <Col md={6} lg={4}>
-                        <Card className="mb-3 shadow-sm">
-                            <Card.Body>
+                        </Col>
 
-                                <Card.Title>
-                                    Pólizas activas
-                                </Card.Title>
+                        <Col md={6} lg={4}>
 
-                                <h2>
-                                    {resumen.polizasActivas}
-                                </h2>
+                            <Indicador
+                                titulo="Pólizas activas"
+                                valor={resumen.polizasActivas}
+                                icono={FileCheck}
+                                color="indicator-green"
+                                descripcion="Pólizas en estado activo"
+                            />
 
-                            </Card.Body>
-                        </Card>
-                    </Col>
+                        </Col>
 
-                    <Col md={6} lg={4}>
-                        <Card className="mb-3 shadow-sm">
-                            <Card.Body>
+                        <Col md={6} lg={4}>
 
-                                <Card.Title>
-                                    Pólizas anuladas
-                                </Card.Title>
+                            <Indicador
+                                titulo="Pólizas anuladas"
+                                valor={resumen.polizasAnuladas}
+                                icono={FileX}
+                                color="indicator-red"
+                                descripcion="Historial de anulaciones"
+                            />
 
-                                <h2>
-                                    {resumen.polizasAnuladas}
-                                </h2>
+                        </Col>
 
-                            </Card.Body>
-                        </Card>
-                    </Col>
+                        <Col md={6}>
 
-                    <Col md={6} lg={6}>
-                        <Card className="mb-3 shadow-sm">
-                            <Card.Body>
+                            <Indicador
+                                titulo="Prima total"
+                                valor={formatearDinero(resumen.primaTotal)}
+                                icono={Wallet}
+                                color="indicator-blue"
+                                descripcion="Prima de pólizas activas"
+                            />
 
-                                <Card.Title>
-                                    Prima total
-                                </Card.Title>
+                        </Col>
 
-                                <h2>
-                                    ${formatearDinero(
-                                        resumen.primaTotal
-                                    )}
-                                </h2>
+                        <Col md={6}>
 
-                            </Card.Body>
-                        </Card>
-                    </Col>
+                            <Indicador
+                                titulo="Comisiones totales"
+                                valor={formatearDinero(resumen.comisionesTotales)}
+                                icono={TrendingUp}
+                                color="indicator-purple"
+                                descripcion="Comisiones de pólizas activas"
+                            />
 
-                    <Col md={6} lg={6}>
-                        <Card className="mb-3 shadow-sm">
-                            <Card.Body>
+                        </Col>
 
-                                <Card.Title>
-                                    Comisiones totales
-                                </Card.Title>
+                    </Row>
 
-                                <h2>
-                                    ${formatearDinero(
-                                        resumen.comisionesTotales
-                                    )}
-                                </h2>
+                    <h2 className="dashboard-section-title">
+                        Accesos rápidos
+                    </h2>
 
-                            </Card.Body>
-                        </Card>
-                    </Col>
+                    <Row className="g-4">
 
-                </Row>
+                        <Col md={6}>
+
+                            <Link
+                                to="/asegurados"
+                                className="quick-action"
+                            >
+
+                                <div className="quick-action-icon">
+                                    <UserPlus size={24} />
+                                </div>
+
+                                <div className="quick-action-text">
+
+                                    <strong>Nuevo asegurado</strong>
+
+                                    <span>
+                                        Registrar y gestionar asegurados
+                                    </span>
+
+                                </div>
+
+                                <ArrowRight size={20} />
+
+                            </Link>
+
+                        </Col>
+
+                        <Col md={6}>
+
+                            <Link
+                                to="/polizas"
+                                className="quick-action"
+                            >
+
+                                <div className="quick-action-icon">
+                                    <FilePlus size={24} />
+                                </div>
+
+                                <div className="quick-action-text">
+
+                                    <strong>Emitir póliza</strong>
+
+                                    <span>
+                                        Gestionar pólizas de seguros
+                                    </span>
+
+                                </div>
+
+                                <ArrowRight size={20} />
+
+                            </Link>
+
+                        </Col>
+
+                    </Row>
+
+                </>
 
             )}
 
